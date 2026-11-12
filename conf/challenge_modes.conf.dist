@@ -1,0 +1,170 @@
+#
+# Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
+#
+
+[worldserver]
+
+########################################
+# Configuration des modes de défi
+########################################
+#    ChallengeModes.Enable
+#        Description : active les modes de défi.
+#            Si réglé à 0, tous les défis sont désactivés et l'objet de sélection des modes de défi n'apparaît plus dans les zones de départ.
+#        Valeur par défaut : 0 - Désactivé
+#                            1 - Activé
+#
+
+ChallengeModes.Enable = 1
+#
+#    Les modes de défi suivants sont disponibles :
+#        Hardcore - Les joueurs qui meurent deviennent des fantômes de façon permanente et ne peuvent jamais être réanimés.
+#        SemiHardcore - Les joueurs qui meurent perdent tout leur équipement porté et leur or. Ne peut pas être activé en même temps que Hardcore.
+#        SelfCrafted - Les joueurs ne peuvent porter que l'équipement qu'ils ont fabriqué eux-mêmes.
+#        CraftedEquipmentOnly - Les joueurs ne peuvent équiper que des armes et des armures fabriquées par un joueur (soi-même ou un autre). L'équipement de départ reste autorisé.
+#        ItemQualityLevel - Les joueurs ne peuvent porter que l'équipement de qualité Normale ou Médiocre.
+#        SlowXpGain - Les joueurs reçoivent 0,5x la quantité normale d'expérience.
+#        VerySlowXpGain - Les joueurs reçoivent 0,25x la quantité normale d'expérience. Fournit aussi toutes les récompenses de SlowXpGain.
+#        QuestXpOnly - Les joueurs ne peuvent recevoir de l'expérience que par les quêtes.
+#        IronManMode - Applique les règles du mode Iron Man (https://wowchallenges.com/challangeinfo/iron-man/)
+#        Survival - Adaptation locale : active les paramètres de survie (faim, soif, chaud et froid) pour les personnages qui choisissent cette option au sanctuaire.
+#
+#
+#    Les options de chaque mode suivent le même format. "<Challenge>" est remplacé par le nom du défi, par exemple Hardcore. Les options suivantes sont disponibles :
+#    <Challenge>.Enable = 1
+#        Si réglé à 0, cette option de défi ne sera pas sélectionnable à l'objet des modes de défi.
+#    <Challenge>.TitleRewards = ""
+#        Récompense des titres aux joueurs lorsqu'ils atteignent les niveaux indiqués avec le défi activé.
+#        Les ID utilisés proviennent de CharTitles.dbc. Le format est le niveau suivi de l'ID du titre, séparés par des virgules.
+#        Exemple : <Challenge>.TitleRewards = "60 143, 70 123, 80 145"
+#    <Challenge>.XPMultiplier = ""
+#        Multiplie l'expérience gagnée par le joueur si ce défi est activé. Il s'agit d'un multiplicateur, les bonus sont donc appliqués de façon multiplicative.
+#        Cette option de récompense n'est pas disponible pour SlowXpGain et VerySlowXpGain.
+#        Exemple : <Challenge>.XPMultiplier = "1.5"
+#    <Challenge>.TalentRewards = ""
+#        Récompense des points de talent aux joueurs lorsqu'ils atteignent les niveaux indiqués avec le défi activé.
+#        Le format est le niveau suivi du nombre de points de talent accordés à ce niveau, séparés par des virgules.
+#        Exemple : <Challenge>.TalentRewards = "30 1, 35 1, 40 1, 45 1, 50 1, 60 2, 70 2, 80 5"
+#    <Challenge>.ItemRewards = ""
+#        Récompense des objets aux joueurs lorsqu'ils atteignent les niveaux indiqués avec le défi activé.
+#        Les ID utilisés sont les ID d'entrée d'objet. Le format est le niveau suivi de l'ID de l'objet, séparés par des virgules.
+#        Exemple : <Challenge>.ItemRewards = "80 54811"
+#    <Challenge>.DisableLevel = ""
+#        Lorsque le joueur atteint ce niveau, le défi est automatiquement désactivé.
+#        Pour ne jamais désactiver un défi, réglez à 0.
+#        Exemple : <Challenge>.DisableLevel = 80
+#    <Challenge>.ItemRewardAmount = 1
+#        Récompense une quantité fixe de <Challenge>.ItemRewards aux joueurs lorsqu'ils atteignent les niveaux indiqués avec le défi activé.
+#        Exemple : <Challenge>.ItemRewards = 1
+#    <Challenge>.AchievementReward = ""
+#        Récompense un haut fait aux joueurs lorsqu'ils atteignent les niveaux indiqués avec le défi activé.
+#        Les ID utilisés sont les ID d'entrée de haut fait. Le format est le niveau suivi de l'ID du haut fait, séparés par des virgules.
+#        Exemple : <Challenge>.AchievementReward = "80 1234"
+#
+
+Hardcore.Enable = 1
+# Annonce la mort d'un personnage Hardcore à tout le serveur.
+Hardcore.AnnounceDeaths = 1
+# Journalise chaque mort Hardcore dans la table hardcore_deaths.
+Hardcore.LogDeaths = 1
+Hardcore.TitleRewards = ""
+Hardcore.XPMultiplier = 1
+Hardcore.TalentRewards = ""
+Hardcore.ItemRewards = ""
+Hardcore.ItemRewardAmount = 1
+Hardcore.DisableLevel = 0
+Hardcore.AchievementReward = ""
+
+SemiHardcore.Enable = 1
+SemiHardcore.TitleRewards = ""
+SemiHardcore.XPMultiplier = 1
+SemiHardcore.TalentRewards = ""
+SemiHardcore.ItemRewards = ""
+SemiHardcore.ItemRewardAmount = 1
+SemiHardcore.DisableLevel = 0
+SemiHardcore.AchievementReward = ""
+
+SelfCrafted.Enable = 1
+SelfCrafted.TitleRewards = ""
+SelfCrafted.XPMultiplier = 1
+SelfCrafted.TalentRewards = ""
+SelfCrafted.ItemRewards = ""
+SelfCrafted.ItemRewardAmount = 1
+SelfCrafted.DisableLevel = 0
+SelfCrafted.AchievementReward = ""
+
+# CraftedEquipmentOnly - Les joueurs ne peuvent équiper que des armes et des armures fabriquées par un joueur,
+# eux-mêmes ou un autre, sans restriction de compte pour le fabricant.
+# Exception : l'équipement de départ du personnage reste autorisé.
+# Les objets consommables et les objets non équipables ne sont pas concernés par ce défi.
+CraftedEquipmentOnly.Enable = 1
+CraftedEquipmentOnly.TitleRewards = ""
+CraftedEquipmentOnly.XPMultiplier = 1
+CraftedEquipmentOnly.TalentRewards = ""
+CraftedEquipmentOnly.ItemRewards = ""
+CraftedEquipmentOnly.ItemRewardAmount = 1
+CraftedEquipmentOnly.DisableLevel = 0
+CraftedEquipmentOnly.AchievementReward = ""
+
+ItemQualityLevel.Enable = 1
+ItemQualityLevel.TitleRewards = ""
+ItemQualityLevel.XPMultiplier = 1
+ItemQualityLevel.TalentRewards = ""
+ItemQualityLevel.ItemRewards = ""
+ItemQualityLevel.ItemRewardAmount = 1
+ItemQualityLevel.DisableLevel = 0
+ItemQualityLevel.AchievementReward = ""
+
+SlowXpGain.Enable = 1
+SlowXpGain.TitleRewards = ""
+SlowXpGain.TalentRewards = ""
+SlowXpGain.ItemRewards = ""
+SlowXpGain.ItemRewardAmount = 1
+SlowXpGain.DisableLevel = 0
+SlowXpGain.XPMultiplier = 0.50
+SlowXpGain.AchievementReward = ""
+
+VerySlowXpGain.Enable = 1
+VerySlowXpGain.TitleRewards = ""
+VerySlowXpGain.TalentRewards = ""
+VerySlowXpGain.ItemRewards = ""
+VerySlowXpGain.ItemRewardAmount = 1
+VerySlowXpGain.DisableLevel = 0
+VerySlowXpGain.XPMultiplier = 0.25
+VerySlowXpGain.AchievementReward = ""
+
+QuestXpOnly.Enable = 1
+QuestXpOnly.TitleRewards = ""
+QuestXpOnly.XPMultiplier = 1
+QuestXpOnly.TalentRewards = ""
+QuestXpOnly.ItemRewards = ""
+QuestXpOnly.ItemRewardAmount = 1
+QuestXpOnly.DisableLevel = 0
+QuestXpOnly.AchievementReward = ""
+
+IronMan.Enable = 1
+IronMan.TitleRewards = ""
+IronMan.TalentRewards = ""
+IronMan.ItemRewards = ""
+IronMan.ItemRewardAmount = 1
+IronMan.DisableLevel = 0
+IronMan.XPMultiplier = 1
+IronMan.AchievementReward = ""
+
+# Survival - Adaptation locale du module de défi : rend les paramètres de survie
+# de mod-hunger-thirst disponibles pour un personnage, et pour lui seul. Cette
+# option active la faim, la soif, le chaud et le froid pour les personnages qui
+# choisissent « Activer la survie (faim, soif, chaud, froid) » au sanctuaire des
+# modes de défi.
+# Le comportement détaillé reste piloté par mod-hunger-thirst : HungerThirst.Mode
+# doit valoir survival pour les alertes et effets, et HungerThirst.ExposureEnable
+# doit valoir 1 pour que le chaud et le froid soient simulés. Les zones, les feux
+# et les multiplicateurs se règlent dans mod_hunger_thirst.conf.
+# Aucun bonus d'expérience ni récompense n'est associé à cette option ; elle se
+# combine librement avec les autres défis. Une fois choisie, l'option disparaît du
+# sanctuaire pour ce personnage.
+# La clé SurvivalChallenge.Enable est distincte de l'interrupteur principal du
+# module de survie : les deux réglages restent indépendants.
+#        Valeur par défaut : 1 - Activé
+#                            0 - Désactivé
+#
+SurvivalChallenge.Enable = 1
