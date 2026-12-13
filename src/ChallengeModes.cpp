@@ -412,6 +412,42 @@ public:
         amount *= sChallengeModes->getXpBonusForChallenge(settingName);
     }
 
+    // Titles are cumulative: every configured tier at or below the current
+    // level is known, so a character that predates the configuration (or
+    // enables a challenge late) still unlocks its titles.
+    static void GrantTitleRewards(Player* player, ChallengeModeSettings settingName)
+    {
+        auto const* titleRewardMap = sChallengeModes->getTitleMapForChallenge(settingName);
+        uint8 const level = player->GetLevel();
+
+        for (auto const& [rewardLevel, titleId] : *titleRewardMap)
+        {
+            if (rewardLevel > level)
+            {
+                continue;
+            }
+
+            CharTitlesEntry const* titleInfo = sCharTitlesStore.LookupEntry(titleId);
+            if (!titleInfo)
+            {
+                LOG_ERROR("mod-challenge-modes", "Invalid title ID {}!", titleId);
+                continue;
+            }
+
+            player->SetTitle(titleInfo);
+        }
+    }
+
+    void OnPlayerLogin(Player* player) override
+    {
+        if (!sChallengeModes->challengeEnabledForPlayer(settingName, player))
+        {
+            return;
+        }
+
+        GrantTitleRewards(player, settingName);
+    }
+
 void OnPlayerLevelChanged(Player* player, uint8 /*oldlevel*/) override
 {
     if (!sChallengeModes->challengeEnabledForPlayer(settingName, player))
@@ -419,25 +455,12 @@ void OnPlayerLevelChanged(Player* player, uint8 /*oldlevel*/) override
         return;
     }
 
-    const std::unordered_map<uint8, uint32>* titleRewardMap = sChallengeModes->getTitleMapForChallenge(settingName);
     const std::unordered_map<uint8, uint32>* talentRewardMap = sChallengeModes->getTalentMapForChallenge(settingName);
     const std::unordered_map<uint8, uint32>* itemRewardMap = sChallengeModes->getItemMapForChallenge(settingName);
     const std::unordered_map<uint8, uint32>* achievementRewardMap = sChallengeModes->getAchievementMapForChallenge(settingName);
     uint8 level = player->GetLevel();
 
-    if (mapContainsKey(titleRewardMap, level))
-    {
-        CharTitlesEntry const* titleInfo = sCharTitlesStore.LookupEntry(titleRewardMap->at(level));
-        if (!titleInfo)
-        {
-            LOG_ERROR("mod-challenge-modes", "Invalid title ID {}!", titleRewardMap->at(level));
-            return;
-        }
-        ChatHandler handler(player->GetSession());
-        std::string tNameLink = handler.GetNameLink(player);
-        std::string titleNameStr = Acore::StringFormat(player->getGender() == GENDER_MALE ? titleInfo->nameMale[handler.GetSessionDbcLocale()] : titleInfo->nameFemale[handler.GetSessionDbcLocale()], player->GetName());
-        player->SetTitle(titleInfo);
-    }
+    GrantTitleRewards(player, settingName);
 
     if (mapContainsKey(talentRewardMap, level))
     {
@@ -453,8 +476,6 @@ void OnPlayerLevelChanged(Player* player, uint8 /*oldlevel*/) override
             return;
         }
 
-        ChatHandler handler(player->GetSession());
-        std::string tNameLink = handler.GetNameLink(player);
         player->CompletedAchievement(achievementInfo);
     }
 
@@ -515,6 +536,8 @@ public:
 
     void OnPlayerLogin(Player* player) override
     {
+        ChallengeMode::OnPlayerLogin(player);
+
         if (!sChallengeModes->challengeEnabledForPlayer(SETTING_HARDCORE, player) || !sChallengeModes->challengeEnabledForPlayer(HARDCORE_DEAD, player))
         {
             return;

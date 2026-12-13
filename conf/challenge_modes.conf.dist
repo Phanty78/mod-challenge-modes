@@ -35,6 +35,7 @@ ChallengeModes.Enable = 1
 #    <Challenge>.TitleRewards = ""
 #        Récompense des titres aux joueurs lorsqu'ils atteignent les niveaux indiqués avec le défi activé.
 #        Les ID utilisés proviennent de CharTitles.dbc. Le format est le niveau suivi de l'ID du titre, séparés par des virgules.
+#        Les paliers sont cumulatifs : à la connexion, tous les titres des paliers déjà atteints sont accordés au personnage.
 #        Exemple : <Challenge>.TitleRewards = "60 143, 70 123, 80 145"
 #    <Challenge>.XPMultiplier = ""
 #        Multiplie l'expérience gagnée par le joueur si ce défi est activé. Il s'agit d'un multiplicateur, les bonus sont donc appliqués de façon multiplicative.
@@ -66,7 +67,10 @@ Hardcore.Enable = 1
 Hardcore.AnnounceDeaths = 1
 # Journalise chaque mort Hardcore dans la table hardcore_deaths.
 Hardcore.LogDeaths = 1
-Hardcore.TitleRewards = ""
+# Titres Hardcore par palier de niveau (IDs CharTitles.dbc, noms localisés côté client) :
+# 10 = the Patient, 20 = the Seeker, 30 = the Explorer, 40 = the Diplomat,
+# 50 = the Exalted, 60 = the Supreme, 70 = Loremaster, 80 = the Immortal.
+Hardcore.TitleRewards = "10 172, 20 81, 30 78, 40 79, 50 77, 60 85, 70 125, 80 141"
 Hardcore.XPMultiplier = 1
 Hardcore.TalentRewards = ""
 Hardcore.ItemRewards = ""
