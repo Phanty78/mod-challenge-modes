@@ -3,7 +3,8 @@ Challenge Modes Module for AzerothCore
 
 This module adds the following challenge modes:
 
-- **Hardcore** - Players who die are permanently ghosts and can never be revived.
+- **Hardcore** - Players gain one extra life every ten levels. On death, if the counter is strictly above 1, it is
+  decremented and the character can return through the normal resurrection flow; otherwise death is permanent.
 - **Semi-Hardcore** - Players who die lose all worn equipment and carried gold.
 - **Self Crafted** - Players can only wear equipment that they have crafted.
 - **Crafted Equipment Only** - Players can only wear armor and weapons crafted by a player, whether themselves or another player. Their starting equipment is allowed. Unlike **Self Crafted**, the crafter does not have to be the character wearing the item.
@@ -38,4 +39,7 @@ Rewards for reaching level thresholds for each challenge can be added using the 
 - Talent Points
 - Increased XP Rate
 
-Please note that this module uses Player Settings to store enabled challenges, so please ensure EnablePlayerSettings is set to 1 in your worldserver.conf.
+Please note that this module uses Player Settings to store enabled challenges and the Hardcore extra-life counter, so
+please ensure EnablePlayerSettings is set to 1 in your worldserver.conf. The counter starts at 0, becomes 1 at level
+10 and gains one per 10-level tier; because it must stay strictly above 1 to be spent, the first save is possible at
+level 20.

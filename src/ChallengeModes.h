@@ -31,6 +31,16 @@ enum ChallengeModeSettings
     SETTING_SURVIVAL = 10
 };
 
+// Hardcore state stored in the same player settings row. Append only: values
+// are positional and persisted.
+enum HardcorePersistentSettings : uint8
+{
+    HARDCORE_EXTRA_LIVES = 11,
+    // Highest 10-level tier already granted. Keeps milestone grants idempotent
+    // and prevents a login from refunding lives spent on death.
+    HARDCORE_EXTRA_LIVES_TIER = 12
+};
+
 enum AllowedProfessions
 {
     RUNEFORGING    = 53428,

@@ -496,6 +496,92 @@ private:
     ChallengeModeSettings settingName;
 };
 
+static uint32 GetHardcoreExtraLives(Player* player)
+{
+    return player->GetPlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_LIVES).value;
+}
+
+static uint32 GetHardcoreExtraLivesTier(Player* player)
+{
+    return player->GetPlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_LIVES_TIER).value;
+}
+
+// Grant every 10-level milestone once, including tiers missed while the
+// feature was not installed yet. The high-water tier prevents spent lives from
+// being refunded on login.
+static void SyncHardcoreExtraLives(Player* player, bool notify)
+{
+    uint32 const currentTier = player->GetLevel() / 10;
+    uint32 const grantedTier = GetHardcoreExtraLivesTier(player);
+
+    if (currentTier <= grantedTier)
+    {
+        return;
+    }
+
+    uint32 const gained = currentTier - grantedTier;
+    uint32 const lives = GetHardcoreExtraLives(player) + gained;
+
+    player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_LIVES, lives);
+    player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_LIVES_TIER, currentTier);
+
+    if (!notify)
+    {
+        return;
+    }
+
+    if (gained == 1)
+    {
+        ChatHandler(player->GetSession()).PSendSysMessage(
+            "|cffffd700[Hardcore]|r Vous gagnez une vie supplémentaire. Compteur : {}.", lives);
+    }
+    else
+    {
+        ChatHandler(player->GetSession()).PSendSysMessage(
+            "|cffffd700[Hardcore]|r Vous gagnez {} vies supplémentaires. Compteur : {}.", gained, lives);
+    }
+}
+
+// Starting the challenge must not retroactively grant tiers reached before
+// activation. Existing Hardcore characters are handled by the login sync.
+static void InitializeHardcoreExtraLives(Player* player)
+{
+    uint32 const currentTier = player->GetLevel() / 10;
+
+    if (GetHardcoreExtraLivesTier(player) < currentTier)
+    {
+        player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_LIVES_TIER, currentTier);
+    }
+}
+
+// The requested rule is strict: the counter must be above 1 to save the
+// character. The remaining life is then consumed and the normal resurrection
+// flow (corpse, spirit healer, player spell) is allowed to proceed.
+static bool TryConsumeHardcoreExtraLife(Player* player)
+{
+    if (player->GetPlayerSetting("mod-challenge-modes", HARDCORE_DEAD).value)
+    {
+        return false;
+    }
+
+    uint32 const lives = GetHardcoreExtraLives(player);
+
+    if (lives <= 1)
+    {
+        return false;
+    }
+
+    uint32 const remaining = lives - 1;
+    player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_LIVES, remaining);
+    player->SaveToDB(false, false);
+
+    ChatHandler(player->GetSession()).PSendSysMessage(
+        "|cffffd700[Hardcore]|r Une vie supplémentaire vous évite la mort définitive. "
+        "Vous pouvez revenir à la vie normalement. Compteur : {}.", remaining);
+
+    return true;
+}
+
 static void HandleHardcoreDeath(Player* player)
 {
     if (!sChallengeModes->challengeEnabledForPlayer(SETTING_HARDCORE, player))
@@ -538,16 +624,33 @@ public:
     {
         ChallengeMode::OnPlayerLogin(player);
 
-        if (!sChallengeModes->challengeEnabledForPlayer(SETTING_HARDCORE, player) || !sChallengeModes->challengeEnabledForPlayer(HARDCORE_DEAD, player))
+        if (!sChallengeModes->challengeEnabledForPlayer(SETTING_HARDCORE, player))
         {
             return;
         }
-        player->KillPlayer();
-        player->GetSession()->KickPlayer(std::string("Personnage Hardcore définitivement mort."));
+
+        if (sChallengeModes->challengeEnabledForPlayer(HARDCORE_DEAD, player))
+        {
+            player->KillPlayer();
+            player->GetSession()->KickPlayer(std::string("Personnage Hardcore définitivement mort."));
+            return;
+        }
+
+        SyncHardcoreExtraLives(player, false);
     }
 
     void OnPlayerJustDied(Player* player) override
     {
+        if (!sChallengeModes->challengeEnabledForPlayer(SETTING_HARDCORE, player))
+        {
+            return;
+        }
+
+        if (TryConsumeHardcoreExtraLife(player))
+        {
+            return;
+        }
+
         HandleHardcoreDeath(player);
     }
 
@@ -557,6 +660,14 @@ public:
         {
             return;
         }
+
+        // A death survived with an extra life leaves HARDCORE_DEAD unset: let
+        // the normal ghost/resurrection flow continue without kicking.
+        if (!sChallengeModes->challengeEnabledForPlayer(HARDCORE_DEAD, player))
+        {
+            return;
+        }
+
         HandleHardcoreDeath(player);
         player->GetSession()->KickPlayer(std::string("Personnage Hardcore définitivement mort."));
     }
@@ -591,6 +702,8 @@ public:
         }
 
         uint8 level = player->GetLevel();
+        SyncHardcoreExtraLives(player, true);
+
         if (level > 0 && level % 10 == 0)
         {
             sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, Acore::StringFormat(
@@ -1155,6 +1268,7 @@ public:
         switch (action)
         {
             case SETTING_HARDCORE:
+                InitializeHardcoreExtraLives(player);
                 sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, Acore::StringFormat(
                     "|cffffa500[Défi]|r {} a choisi la voie du Hardcore. Quelle insolence ! La mort veille désormais sur ses pas...",
                     player->GetName()));
@@ -1255,7 +1369,8 @@ public:
         }
         else if (player->GetPlayerSetting("mod-challenge-modes", SETTING_HARDCORE).value)
         {
-            handler->SendSysMessage("Hardcore : ACTIVÉ — la mort définitive est en vigueur.");
+            handler->PSendSysMessage("Hardcore : ACTIVÉ — compteur de vies supplémentaires : {}.",
+                GetHardcoreExtraLives(player));
         }
         else
         {
@@ -1328,7 +1443,7 @@ public:
             Player::OfflineResurrect(target->GetGUID(), trans);
         }
 
-        handler->PSendSysMessage("{} réanimé. Toujours Hardcore : la prochaine mort sera définitive.", target->GetName());
+        handler->PSendSysMessage("{} réanimé. Le compteur de vies supplémentaires est conservé.", target->GetName());
         return true;
     }
 };
