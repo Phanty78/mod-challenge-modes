@@ -639,9 +639,9 @@ static void InitializeHardcoreExtraTalentPoints(Player* player)
     }
 }
 
-// The requested rule is strict: the counter must be above 1 to save the
-// character. The remaining life is then consumed and the normal resurrection
-// flow (corpse, spirit healer, player spell) is allowed to proceed.
+// Any available life can be spent. The counter may reach zero; the next
+// 10-level milestone grants a new life. The normal resurrection flow (corpse,
+// spirit healer, player spell) is then allowed to proceed.
 static bool TryConsumeHardcoreExtraLife(Player* player)
 {
     if (player->GetPlayerSetting("mod-challenge-modes", HARDCORE_DEAD).value)
@@ -651,7 +651,7 @@ static bool TryConsumeHardcoreExtraLife(Player* player)
 
     uint32 const lives = GetHardcoreExtraLives(player);
 
-    if (lives <= 1)
+    if (lives == 0)
     {
         return false;
     }

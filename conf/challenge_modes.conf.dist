@@ -17,8 +17,8 @@
 ChallengeModes.Enable = 1
 #
 #    Les modes de défi suivants sont disponibles :
-#        Hardcore - Les joueurs gagnent une vie supplémentaire tous les dix niveaux. Si le compteur est strictement
-#                  supérieur à 1 au moment de la mort, il est décrémenté et le personnage peut revenir à la vie
+#        Hardcore - Les joueurs gagnent une vie supplémentaire tous les dix niveaux. Si au moins une vie est
+#                  disponible au moment de la mort, elle est consommée et le personnage peut revenir à la vie
 #                  normalement ; sinon, il devient un fantôme de façon permanente et ne peut plus être réanimé.
 #        SemiHardcore - Les joueurs qui meurent perdent tout leur équipement porté et leur or. Ne peut pas être activé en même temps que Hardcore.
 #        SelfCrafted - Les joueurs ne peuvent porter que l'équipement qu'ils ont fabriqué eux-mêmes.
@@ -85,8 +85,8 @@ Hardcore.ExtraTalentPoints.Enable = 1
 #
 Hardcore.ExtraTalentPoints.Interval = 3
 # Le compteur de vies commence à 0, passe à 1 au niveau 10 et gagne 1 à chaque palier de dix niveaux.
-# Il est sauvegardé dans les Player Settings du personnage. La règle étant strictement supérieure à 1,
-# la première mort pouvant être évitée survient au niveau 20.
+# Il est sauvegardé dans les Player Settings du personnage. Toute vie disponible peut être consommée :
+# la première mort pouvant être évitée survient donc au niveau 10.
 # Annonce la mort d'un personnage Hardcore à tout le serveur.
 Hardcore.AnnounceDeaths = 1
 # Journalise chaque mort Hardcore dans la table hardcore_deaths.

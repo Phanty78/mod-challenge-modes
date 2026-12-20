@@ -3,7 +3,7 @@ Challenge Modes Module for AzerothCore
 
 This module adds the following challenge modes:
 
-- **Hardcore** - Players gain one extra life every ten levels. On death, if the counter is strictly above 1, it is
+- **Hardcore** - Players gain one extra life every ten levels. On death, if at least one life is available, it is
   decremented and the character can return through the normal resurrection flow; otherwise death is permanent.
   Hardcore characters also gain one bonus talent point at level 10 and every three levels afterwards.
 - **Semi-Hardcore** - Players who die lose all worn equipment and carried gold.
@@ -42,8 +42,8 @@ Rewards for reaching level thresholds for each challenge can be added using the 
 
 Please note that this module uses Player Settings to store enabled challenges and the Hardcore extra-life counter, so
 please ensure EnablePlayerSettings is set to 1 in your worldserver.conf. The counter starts at 0, becomes 1 at level
-10 and gains one per 10-level tier; because it must stay strictly above 1 to be spent, the first save is possible at
-level 20.
+10 and gains one per 10-level tier. Any available life can be spent, so the first save is possible at level 10. When
+the counter reaches 0, the next tier grants a new life.
 
 Hardcore bonus talent points are granted at level 10 and then every three levels (13, 16, 19, ...). They can be
 tuned or disabled with `Hardcore.ExtraTalentPoints.Enable` and `Hardcore.ExtraTalentPoints.Interval` in
