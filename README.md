@@ -5,6 +5,7 @@ This module adds the following challenge modes:
 
 - **Hardcore** - Players gain one extra life every ten levels. On death, if the counter is strictly above 1, it is
   decremented and the character can return through the normal resurrection flow; otherwise death is permanent.
+  Hardcore characters also gain one bonus talent point at level 10 and every three levels afterwards.
 - **Semi-Hardcore** - Players who die lose all worn equipment and carried gold.
 - **Self Crafted** - Players can only wear equipment that they have crafted.
 - **Crafted Equipment Only** - Players can only wear armor and weapons crafted by a player, whether themselves or another player. Their starting equipment is allowed. Unlike **Self Crafted**, the crafter does not have to be the character wearing the item.
@@ -43,3 +44,9 @@ Please note that this module uses Player Settings to store enabled challenges an
 please ensure EnablePlayerSettings is set to 1 in your worldserver.conf. The counter starts at 0, becomes 1 at level
 10 and gains one per 10-level tier; because it must stay strictly above 1 to be spent, the first save is possible at
 level 20.
+
+Hardcore bonus talent points are granted at level 10 and then every three levels (13, 16, 19, ...). They can be
+tuned or disabled with `Hardcore.ExtraTalentPoints.Enable` and `Hardcore.ExtraTalentPoints.Interval` in
+`challenge_modes.conf`. Disabling the option keeps points already earned and does not catch up missed tiers when it
+is enabled again. Death Knights who activate Hardcore at level 55 only earn points for milestones reached after
+activation.

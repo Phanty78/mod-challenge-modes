@@ -65,6 +65,25 @@ ChallengeModes.Enable = 1
 #
 
 Hardcore.Enable = 1
+#
+#    Hardcore.ExtraTalentPoints.Enable
+#        Description : accorde aux personnages Hardcore un point de talent supplémentaire au niveau 10,
+#                      puis tous les Hardcore.ExtraTalentPoints.Interval niveaux (13, 16, 19, ... avec la valeur par défaut).
+#                      Les points déjà gagnés restent acquis si l'option est désactivée : seuls les prochains
+#                      paliers ne sont plus accordés. Les paliers franchis pendant la désactivation ne sont
+#                      pas rattrapés à la réactivation.
+#        Valeur par défaut : 1 - Activé
+#                            0 - Désactivé
+#
+Hardcore.ExtraTalentPoints.Enable = 1
+#
+#    Hardcore.ExtraTalentPoints.Interval
+#        Description : nombre de niveaux entre deux points de talent supplémentaires, à partir du niveau 10.
+#                      Exemple : 3 donne un point aux niveaux 10, 13, 16, 19, etc.
+#                      0 désactive l'attribution des points sans désactiver le mode Hardcore.
+#        Valeur par défaut : 3
+#
+Hardcore.ExtraTalentPoints.Interval = 3
 # Le compteur de vies commence à 0, passe à 1 au niveau 10 et gagne 1 à chaque palier de dix niveaux.
 # Il est sauvegardé dans les Player Settings du personnage. La règle étant strictement supérieure à 1,
 # la première mort pouvant être évitée survient au niveau 20.

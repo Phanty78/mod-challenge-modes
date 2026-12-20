@@ -15,6 +15,12 @@
 #include <map>
 
 
+// Hardcore extra talent points. The first milestone is fixed; the enable
+// switch and the interval between milestones are configurable (see
+// challenge_modes.conf.dist).
+uint32 constexpr HARDCORE_EXTRA_TALENT_START_LEVEL = 10;
+uint32 constexpr HARDCORE_EXTRA_TALENT_DEFAULT_INTERVAL = 3;
+
 enum ChallengeModeSettings
 {
     SETTING_HARDCORE           = 0,
@@ -38,7 +44,10 @@ enum HardcorePersistentSettings : uint8
     HARDCORE_EXTRA_LIVES = 11,
     // Highest 10-level tier already granted. Keeps milestone grants idempotent
     // and prevents a login from refunding lives spent on death.
-    HARDCORE_EXTRA_LIVES_TIER = 12
+    HARDCORE_EXTRA_LIVES_TIER = 12,
+    // Highest level already accounted for by the extra-talent rule. A relog or
+    // a delevel/relevel cannot grant the same milestone twice.
+    HARDCORE_EXTRA_TALENT_LEVEL = 13
 };
 
 enum AllowedProfessions
@@ -58,6 +67,8 @@ public:
     bool challengesEnabled, hardcoreEnable, semiHardcoreEnable, selfCraftedEnable, itemQualityLevelEnable, slowXpGainEnable, verySlowXpGainEnable, questXpOnlyEnable, ironManEnable, craftedEquipmentOnlyEnable;
     bool survivalEnable = false;
     bool hardcoreAnnounceDeaths = true, hardcoreLogDeaths = true;
+    bool hardcoreExtraTalentPointsEnable = true;
+    uint32 hardcoreExtraTalentPointsInterval = HARDCORE_EXTRA_TALENT_DEFAULT_INTERVAL;
     uint32 hardcoreDisableLevel, semiHardcoreDisableLevel, selfCraftedDisableLevel, itemQualityLevelDisableLevel, slowXpGainDisableLevel, verySlowXpGainDisableLevel, questXpOnlyDisableLevel, ironManDisableLevel, hardcoreItemRewardAmount, semiHardcoreItemRewardAmount, selfCraftedItemRewardAmount, itemQualityLevelItemRewardAmount, slowXpGainItemRewardAmount, verySlowXpGainItemRewardAmount, questXpOnlyItemRewardAmount, ironManItemRewardAmount, craftedEquipmentOnlyDisableLevel, craftedEquipmentOnlyItemRewardAmount;
     float hardcoreXpBonus, semiHardcoreXpBonus, selfCraftedXpBonus, itemQualityLevelXpBonus, questXpOnlyXpBonus, slowXpGainBonus, verySlowXpGainBonus, ironManXpBonus, craftedEquipmentOnlyXpBonus;
     std::unordered_map<uint8, uint32> hardcoreTitleRewards, semiHardcoreTitleRewards, selfCraftedTitleRewards, itemQualityLevelTitleRewards, slowXpGainTitleRewards, verySlowXpGainTitleRewards, questXpOnlyTitleRewards, ironManTitleRewards;

@@ -337,6 +337,8 @@ private:
             sChallengeModes->hardcoreEnable          = sConfigMgr->GetOption<bool>("Hardcore.Enable", true);
             sChallengeModes->hardcoreAnnounceDeaths  = sConfigMgr->GetOption<bool>("Hardcore.AnnounceDeaths", true);
             sChallengeModes->hardcoreLogDeaths       = sConfigMgr->GetOption<bool>("Hardcore.LogDeaths", true);
+            sChallengeModes->hardcoreExtraTalentPointsEnable = sConfigMgr->GetOption<bool>("Hardcore.ExtraTalentPoints.Enable", true);
+            sChallengeModes->hardcoreExtraTalentPointsInterval = sConfigMgr->GetOption<uint32>("Hardcore.ExtraTalentPoints.Interval", HARDCORE_EXTRA_TALENT_DEFAULT_INTERVAL);
             sChallengeModes->semiHardcoreEnable      = sConfigMgr->GetOption<bool>("SemiHardcore.Enable", true);
             sChallengeModes->selfCraftedEnable       = sConfigMgr->GetOption<bool>("SelfCrafted.Enable", true);
             sChallengeModes->craftedEquipmentOnlyEnable = sConfigMgr->GetOption<bool>("CraftedEquipmentOnly.Enable", true);
@@ -554,6 +556,89 @@ static void InitializeHardcoreExtraLives(Player* player)
     }
 }
 
+static uint32 GetHardcoreExtraTalentLevel(Player* player)
+{
+    return player->GetPlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_TALENT_LEVEL).value;
+}
+
+static uint32 GetHardcoreExtraTalentTierForLevel(uint32 level, uint32 interval)
+{
+    if (level < HARDCORE_EXTRA_TALENT_START_LEVEL)
+    {
+        return 0;
+    }
+
+    return (level - HARDCORE_EXTRA_TALENT_START_LEVEL) / interval + 1;
+}
+
+// Grant every milestone reached since the last sync. The highest accounted
+// level is stored in player settings so a relog or a delevel/relevel cannot
+// grant the same point twice.
+static void SyncHardcoreExtraTalentPoints(Player* player, bool notify)
+{
+    uint32 const level = player->GetLevel();
+    uint32 const accountedLevel = GetHardcoreExtraTalentLevel(player);
+
+    if (level <= accountedLevel)
+    {
+        return;
+    }
+
+    uint32 const interval = sChallengeModes->hardcoreExtraTalentPointsInterval;
+
+    // Keep the high-water mark current while disabled so re-enabling the
+    // feature does not grant points for levels gained in the meantime.
+    if (!sChallengeModes->hardcoreExtraTalentPointsEnable || !interval)
+    {
+        player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_TALENT_LEVEL, level);
+        return;
+    }
+
+    uint32 const currentTier = GetHardcoreExtraTalentTierForLevel(level, interval);
+    uint32 const accountedTier = GetHardcoreExtraTalentTierForLevel(accountedLevel, interval);
+
+    player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_TALENT_LEVEL, level);
+
+    if (currentTier <= accountedTier)
+    {
+        return;
+    }
+
+    uint32 const gained = currentTier - accountedTier;
+
+    player->RewardExtraBonusTalentPoints(gained);
+    player->InitTalentForLevel();
+
+    if (!notify)
+    {
+        return;
+    }
+
+    if (gained == 1)
+    {
+        ChatHandler(player->GetSession()).PSendSysMessage(
+            "|cffffd700[Hardcore]|r Vous gagnez un point de talent supplémentaire.");
+    }
+    else
+    {
+        ChatHandler(player->GetSession()).PSendSysMessage(
+            "|cffffd700[Hardcore]|r Vous gagnez {} points de talent supplémentaires.", gained);
+    }
+}
+
+// Starting the challenge must not retroactively grant milestones reached
+// before activation. Existing Hardcore characters are handled by the login
+// sync.
+static void InitializeHardcoreExtraTalentPoints(Player* player)
+{
+    uint32 const level = player->GetLevel();
+
+    if (GetHardcoreExtraTalentLevel(player) < level)
+    {
+        player->UpdatePlayerSetting("mod-challenge-modes", HARDCORE_EXTRA_TALENT_LEVEL, level);
+    }
+}
+
 // The requested rule is strict: the counter must be above 1 to save the
 // character. The remaining life is then consumed and the normal resurrection
 // flow (corpse, spirit healer, player spell) is allowed to proceed.
@@ -637,6 +722,7 @@ public:
         }
 
         SyncHardcoreExtraLives(player, false);
+        SyncHardcoreExtraTalentPoints(player, false);
     }
 
     void OnPlayerJustDied(Player* player) override
@@ -703,6 +789,7 @@ public:
 
         uint8 level = player->GetLevel();
         SyncHardcoreExtraLives(player, true);
+        SyncHardcoreExtraTalentPoints(player, true);
 
         if (level > 0 && level % 10 == 0)
         {
@@ -1269,6 +1356,7 @@ public:
         {
             case SETTING_HARDCORE:
                 InitializeHardcoreExtraLives(player);
+                InitializeHardcoreExtraTalentPoints(player);
                 sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, Acore::StringFormat(
                     "|cffffa500[Défi]|r {} a choisi la voie du Hardcore. Quelle insolence ! La mort veille désormais sur ses pas...",
                     player->GetName()));
