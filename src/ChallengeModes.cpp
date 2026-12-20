@@ -1241,10 +1241,10 @@ private:
         if (!enabled)
         {
             // RemoveState() drops the cached state and removes the player's own
-            // cold aura, but not the hunger/thirst auras that are already
-            // applied. These are the hunger and thirst state spell IDs used by
+            // cold and positive auras, but not the negative hunger/thirst
+            // auras that are already applied. These are the spell IDs used by
             // mod-hunger-thirst (52749/55316 hunger, 25696/5909 thirst,
-            // 43155/46583/14869/14870 legacy).
+            // 46812/29006 positive states, 43155/46583/14869/14870 legacy).
             // 14870 is retired: its stock client effect is a stun, which
             // desynced the client animation (sliding walk), so characters may
             // still carry it from older builds and must lose it here. The
@@ -1255,6 +1255,8 @@ private:
             player->RemoveAurasDueToSpell(55316);
             player->RemoveAurasDueToSpell(25696);
             player->RemoveAurasDueToSpell(5909);
+            player->RemoveAurasDueToSpell(46812);
+            player->RemoveAurasDueToSpell(29006);
             player->RemoveAurasDueToSpell(43155);
             player->RemoveAurasDueToSpell(46583);
             player->RemoveAurasDueToSpell(14869);
