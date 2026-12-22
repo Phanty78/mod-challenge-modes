@@ -10,6 +10,7 @@
 #include "GameTime.h"
 #include "ObjectMgr.h"
 #include "StringFormat.h"
+#include "WorldSession.h"
 #include "WorldSessionMgr.h"
 #include <mutex>
 #include <unordered_map>
@@ -34,6 +35,15 @@ bool ChallengeModes::challengeEnabledForPlayer(ChallengeModeSettings setting, Pl
     {
         return false;
     }
+
+    // Playerbots run headless sessions: no challenge may apply to them, so
+    // their deaths and gear must follow the baseline rules only.
+    WorldSession* session = player->GetSession();
+    if (!session || session->IsHeadless())
+    {
+        return false;
+    }
+
     return player->GetPlayerSetting("mod-challenge-modes", setting).value;
 }
 
